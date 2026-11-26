@@ -1,5 +1,3 @@
-local AI_PLUGIN = "opencode"
-
 return {
   {
     dev = true,
@@ -7,7 +5,7 @@ return {
       {
         "g/",
         function()
-          require("jean").prompt()
+          require("jean").prompt_inline()
         end,
       },
       {
@@ -25,7 +23,7 @@ return {
         desc = "Jean: previous thread",
       },
       {
-        "<leader>jt",
+        "<leader>ch",
         function()
           require("jean").threads()
         end,
@@ -39,26 +37,8 @@ return {
       },
     },
     "dhleong/jean.nvim",
-    opts = {},
-  },
-
-  {
-    import = "plugins.ai.avante",
-    enabled = AI_PLUGIN == "avante",
-  },
-
-  {
-    import = "plugins.ai.claude",
-    enabled = AI_PLUGIN == "claude",
-  },
-
-  {
-    import = "plugins.ai.codecompanion",
-    enabled = AI_PLUGIN == "codecompanion",
-  },
-
-  {
-    import = "plugins.ai.opencode",
-    enabled = AI_PLUGIN == "opencode",
+    opts = {
+      provider = "pi",
+    },
   },
 }
