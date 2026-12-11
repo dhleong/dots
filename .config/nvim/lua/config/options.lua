@@ -39,16 +39,23 @@ vim.o.smartcase = true -- but if we WANT case, use it
 
 vim.o.clipboard = "unnamedplus" -- Sync with system clipboard
 
-if vim.env.TMUX then
-  -- The OSC 52 integration doesn't seem to play nice with tmux (at least, in
-  -- my env; it just no-ops. In another env where SSH_TTY wasn't set, it'd hang
-  -- waiting for the shell) so in such cases, just use my custom clipboard implementation.
-  vim.g.clipboard = require("dhleong.clipboard").create()
-elseif vim.fn.has("nvim-0.10") == 1 and vim.env.SSH_TTY then
-  -- If in ssh on an appropriate version of nvim, clear &clipboard
-  -- to make sure the OSC 52 integration works automatically.
-  vim.o.clipboard = ""
+if vim.env.SSH_TTY and vim.fn.has("nvim-0.10") == 1 then
+  -- Remote: no local clipboard tool, so use nvim's builtin OSC 52 provider
+  -- (copy only; reading would hang waiting for the terminal). Under tmux this
+  -- needs `allow-passthrough`/`set-clipboard` (see .tmux.conf).
+  vim.g.clipboard = {
+    name = "OSC 52",
+    copy = {
+      ["+"] = require("vim.ui.clipboard.osc52").copy("+"),
+      ["*"] = require("vim.ui.clipboard.osc52").copy("*"),
+    },
+    paste = {
+      ["+"] = function() return { vim.fn.split(vim.fn.getreg(""), "\n"), vim.fn.getregtype("") } end,
+      ["*"] = function() return { vim.fn.split(vim.fn.getreg(""), "\n"), vim.fn.getregtype("") } end,
+    },
+  }
 end
+-- Locally (even inside tmux), nvim's default provider (pbcopy/pbpaste) is used.
 
 -- Support moving onto folds with eg {} without opening them
 vim.opt.foldopen:remove({ "block" })
